@@ -1,70 +1,50 @@
-# dsh-phone — DeepSeek Harness on the phone
+# dsh-phone
 
-**[Download the APK](https://github.com/lpc0387/dsh-phone/releases/latest)** · arm64, Android 8.0+,
-242 MB, everything inside.
+**DeepSeek Harness in your pocket.** The whole agent runs inside the app: node, dsh, the hands
+that can see and touch the screen, and the seat that joins your other devices. No runtime
+download after install, no cable, no server in the middle.
 
-A phone build that runs **DeepSeek Harness inside the app** and lets it *see and touch* the
-screen. It is a fork of [nanoMuse](https://github.com/nano-muse/nanoMuse) with one added screen:
-the app already ships an Alpine sandbox and an accessibility "hands" bridge, so a second
-launcher entry can run `dsh web` there and hand it the device.
+[![release](https://img.shields.io/github/v/release/lpc0387/dsh-phone?style=flat-square)](https://github.com/lpc0387/dsh-phone/releases/latest)
+[![licence](https://img.shields.io/github/license/lpc0387/dsh-phone?style=flat-square)](LICENSE)
+![platform](https://img.shields.io/badge/platform-android%20arm64-3ddc84?style=flat-square)
+![size](https://img.shields.io/badge/APK-243%20MB-5b7cfa?style=flat-square)
 
-中文：这是一个把 **DSH 直接装进手机** 的版本——APK 里带着 node、dsh 和手机端插件，装上就能用，
-启动时不需要联网拉环境；它还能通过无障碍服务「看见并操作」手机屏幕。底层是 nanoMuse
-（GPL-3.0），借用之处在下面的表格里逐条写明。
+[**Download the APK**](https://github.com/lpc0387/dsh-phone/releases/latest) · arm64 · Android 8.0+
+· 243 MB · first start in seconds
 
-```
-┌─────────────────────────────── the phone ───────────────────────────────┐
-│  nanoMuse app (GPL-3.0)                                                 │
-│    ├─ Alpine rootfs + PRoot sandbox     ← from this project             │
-│    ├─ MinisAccessibilityService (hands) ← from this project             │
-│    └─ DSH screen (this repository)                                      │
-│          ├─ unpacks node + dsh that ship in the APK                     │
-│          ├─ serves the dsh web UI in a native shell                     │
-│          └─ bridges the hands over a device protocol                    │
-└─────────────────────────────────────────────────────────────────────────┘
-```
+<img src="docs/screenshots/phone-home.png" alt="The DSH screen on a phone: native top bar with the seat address and hand state, the agent's own UI below" width="330">
 
-## What is borrowed, and from where
+中文：把 DSH 整個裝進手機——APK 裡帶著 node、dsh、手機端插件，裝上就能用，啟動不需聯網拉環境；
+它還能透過無障礙服務「看見並操作」手機螢幕，並以一個席位加入你的其他裝置。底層是
+[nanoMuse](https://github.com/nano-muse/nanoMuse)（GPL-3.0），借用之處在下方逐條註明。
 
-This is the part that matters, so it is first and explicit.
+## What you get
 
-| Borrowed | Where it comes from | Licence |
-|---|---|---|
-| The whole Android app (OpenMinis 1.13 subtree) | [nanoMuse](https://github.com/nano-muse/nanoMuse) | GPL-3.0 |
-| `MinisAccessibilityService`: reading the screen tree and dispatching gestures | same repository (`com.openminis.app.accessibility`) | GPL-3.0 |
-| The Alpine + PRoot sandbox (`PRootKernel`, `ShellExecutor`, the rootfs assets) | same repository (`com.openminis.app.sandbox`) | GPL-3.0 |
-| The shape of the device protocol (`device` / `device_request` / `device_result`, and the `screen` result fields) | same repository's hands | GPL-3.0 |
-| The Alpine runtime idea (node inside a phone sandbox) | same repository's hands runtime | GPL-3.0 |
-
-Because the app is GPL-3.0, **this fork is GPL-3.0 as well**, and the source lives in the fork:
-[`feature/dsh-inside`](https://github.com/lpc0387/nanoMuse/tree/feature/dsh-inside) —
-four Kotlin files, the manifest, and an icon. Nothing here is redistributed as a binary without
-that source.
-
-## What is new here
-
-- **`DshRuntime`** — unpacks node 24 (musl, arm64) and the `@deepseek-ai/dsh` tree that ship
-  *inside the APK*, so the app is usable at once and never fetches a runtime after install;
-  starts `dsh web` on a free port and serves the hands protocol beside it.
-- **`DshActivity`** — the screen: a native top bar (state chip, seat address, hand state, reload,
-  add-a-seat), a rounded sheet that hosts the web UI, scrollbars and rubber-band off, keyboard
-  resize on, and a log of what the boot said (app-specific external storage, `dsh.log`).
-- **`DshJoin`** — one `dshpeer://join?…` line (from a QR code or a paste) becomes a seat; it is
-  written to the dsh plugin's enrollment file, so joining never means editing YAML.
-- **A second launcher entry** with its own name and icon (`DSH`), next to the original app.
+- **The agent runs on the phone.** `dsh web` is served from a loopback port inside the app and
+  shown in a native shell, so the screen, the sessions and the workspace are the phone's own.
+- **Hands.** Through the accessibility service the agent can read the screen tree, screenshot,
+  tap, swipe and type — the phone becomes a device it can operate, not just a window into one.
+- **A seat in the room.** One QR code from your hub makes this phone a seat of
+  [`dsh-peer`](https://github.com/lpc0387/dsh-peer), reachable by `@` from your other devices.
+- **Everything in the APK.** Node 24 (musl, arm64), the `@deepseek-ai/dsh` tree, the profile, the
+  two plugins and the ICU data. Nothing is fetched after install.
 
 ## Install
 
-1. Download `dsh-phone-1.0.11-arm64.apk` from the [latest release](https://github.com/lpc0387/dsh-phone/releases/latest).
-2. Side-load it. HyperOS/MIUI shows an ICP notice for apps not filed in China: choose 继续安装.
-3. Open the **DSH** entry (blue `d` icon). The first start unpacks the runtime from the APK.
-4. Add a model API key from the welcome dialog, or sign in to a DeepSeek account.
-5. Optional, for the hands: enable the app's accessibility service (Settings → Accessibility → DSH).
-   Android resets that permission after every reinstall.
+1. **Download** `dsh-phone-<version>-arm64.apk` from the [latest release](https://github.com/lpc0387/dsh-phone/releases/latest).
+2. **Side-load it.** HyperOS and MIUI show an ICP notice for apps not filed in China: choose
+   `继续安装`. Android may warn about an unknown developer; that is expected for a side-load.
+3. **Open `DSH`** (blue `d` icon). The first start unpacks the runtime out of the APK.
+4. **Add a model key** in the welcome dialog, or sign in to a DeepSeek account.
+5. **Optional, for the hands:** Settings → Accessibility → `DSH` → on. Android resets this
+   permission after every reinstall, so it is worth checking after an update.
+
+Minimum: arm64 phone, Android 8.0 (API 26). Package `io.github.nanomuse.app`; the app ships two
+launcher entries, `nanoMuse` (the original app) and `DSH` (this screen).
 
 ## First start, measured
 
-Cold app data, real arm64 phone, Android 17, first tap on the icon:
+Cold app data, real arm64 phone, Android 17, one tap on the icon:
 
 | Step | Time |
 |---|---|
@@ -73,51 +53,126 @@ Cold app data, real arm64 phone, Android 17, first tap on the icon:
 | `dsh web` serving its authenticated URL | **24 s** |
 | Screen usable | **26 s** |
 
-That number is the whole point of this build. The first attempt took over 25 minutes: it
-extracted the archive *inside* PRoot, where every write is a syscall the sandbox has to
-interpret. The unpack now runs as a plain Android process, using the platform's own `tar`, and
-the tree it writes is checked file by file before the screen serves it.
+The first build took over 25 minutes for the same thing, and issue #1 recorded it. The unpack
+now runs as a plain Android process with the platform's own `tar`, and the tree is verified file
+by file before the screen serves it. Three details were worth the trouble:
 
-Three things had to be fixed along the way and are worth writing down, because each looked like
-"the app is broken":
+- Android refuses to execute a program kept in the app's own data directory, so the sandbox's
+  `busybox` cannot be run directly; `/system/bin/tar` does the whole unpack, links included.
+- Alpine's node reads locales from `icudt76l.dat`, not from the binary. Without it every locale
+  call throws `RangeError: Invalid language tag` and half the profile fails to import.
+- A `package.json` saved by a Windows editor carried a UTF-8 BOM, and dsh skips a profile bundle
+  it cannot parse, so a plugin can be silently absent.
 
-- Android does not let an app execute a program from its own data directory, so the sandbox's
-  `busybox` cannot be started directly; the platform `tar` (`/system/bin/tar`) does the job.
-- Alpine's node takes its locales from an ICU data file, not from the binary. Without
-  `icudt76l.dat` half the profile fails to import with `RangeError: Invalid language tag`.
-- A `package.json` saved by a Windows editor had a UTF-8 BOM, and dsh skips a profile bundle it
-  cannot parse: the plugin was simply not there.
+## Using it
+
+| What | Where |
+|---|---|
+| Model key | welcome dialog, or Settings → Models |
+| Theme | Settings → Appearance (`system` follows the phone) |
+| Hands permission | Android Settings → Accessibility |
+| Log of the last boot | `Android/data/io.github.nanomuse.app/files/dsh.log` (`adb pull` or share it) |
+| Seat address | the top bar: `手机 · 127.0.0.1:<port> · 手在线` |
+
+Leaving the screen stops the server: the app has no foreground service yet, which is the next
+piece of work rather than a hidden bug.
 
 ## Joining a room
 
-The seat protocol lives in the companion plugin [`dsh-peer`](https://github.com/lpc0387/dsh-peer):
-a phone cannot dial SSH, so it joins over one outbound WebSocket through the hub's existing TLS
-port, using an invite the hub issues as a QR code (one code, one device, ten minutes). The app
-also takes the same line pasted by hand or sent as an `am start` intent.
+The room protocol lives in the companion plugin [`dsh-peer`](https://github.com/lpc0387/dsh-peer).
+A phone cannot dial SSH, so it joins over one outbound WebSocket through the hub's existing TLS
+port, using an invitation the hub issues as a QR code: one code, one device, ten minutes.
+
+```
+hub panel ── invitation (code + seat + token + url + name) ──▶ QR / dshpeer://join?…
+                                                     │
+                                          phone scans or pastes
+                                                     ▼
+                        ~/.dsh-peer/seat.json ──▶ plugin reconnects as that seat
+                                                     ▼
+                        gateway promotes the token on first hello ──▶ seat online
+```
+
+The same line can be pasted, or delivered as an intent
+(`am start -a android.intent.action.VIEW -d 'dshpeer://join?…'`). Deleting a seat from the hub's
+panel drops its token and any invitation that named it.
+
+## How it is put together
+
+```
+┌─────────────────────────────── the phone ───────────────────────────────┐
+│  nanoMuse app (GPL-3.0)                                                 │
+│    ├─ Alpine rootfs + PRoot sandbox     ← borrowed, see below           │
+│    ├─ MinisAccessibilityService (hands) ← borrowed, see below           │
+│    └─ DSH screen (this repository)                                      │
+│          ├─ unpacks node + dsh that ship in the APK                     │
+│          ├─ serves the dsh web UI in a native shell                     │
+│          └─ bridges the hands over a device protocol                    │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+| Piece | File | What it does |
+|---|---|---|
+| `DshRuntime` | `android/.../dsh/DshRuntime.kt` | unpacks the bundle, starts `dsh web` on a free port, serves the hands bridge |
+| `DshActivity` | `android/.../dsh/DshActivity.kt` | the screen: top bar, boot card, banner, WebView card, log |
+| `DshJoin` | `android/.../dsh/DshJoin.kt` | turns one join line into `seat.json` and restarts the host |
+| `DshHandsClient` | `android/.../dsh/DshHandsClient.kt` | the loopback device protocol between app and dsh |
+| `package-runtime.mjs` | repository root | builds `bootstrap.bin`: node, dsh tree, profile, plugins, ICU data |
 
 ## Building
 
+Needs Node 24, JDK 21, Android SDK with NDK r27c, and about 3 GB of disk.
+
 ```sh
-# 1. the runtime that goes inside the APK (node + dsh + the profile), on a machine with Node 24
-node scripts/package-runtime.mjs          # writes app/src/main/assets/bootstrap.bin (~205 MB)
+# 1. the runtime that goes inside the APK (node + dsh + profile + plugins + ICU data)
+node package-runtime.mjs                  # writes nanoMuse/android/src/android/app/src/main/assets/bootstrap.bin
 
 # 2. the APK
-cd android/src/android && ./gradlew :app:assembleRelease
+cd nanoMuse/android/src/android
+./gradlew :app:assembleRelease            # signed with the key named in keystore.properties
 ```
 
-`bootstrap.bin` is a build artifact and is not committed.
+`bootstrap.bin` is a build artifact and is not committed. The signing key is not in this
+repository either; `keystore.properties` is git-ignored.
 
-## Status, honestly
+## Releases and upkeep
 
-- What works on a real device: the DSH screen, the hands bridge (screenshot and gesture), the
-  seat invite flow, the app identity, and a cold start in seconds.
-- What is not there yet: no foreground service, so leaving the screen stops the server; the
-  hands need the accessibility permission re-granted after a reinstall; and there is no store
-  listing.
-- The APK is the only upgrade path on purpose: a dsh that updated itself could change its own
-  dependencies under a tree that was tested as one piece.
+A release is one APK plus notes: the version baked into the runtime (`BUNDLE_VERSION`), the app's
+`versionName` and `versionCode`, the README's numbers and the release notes move together.
+
+When a new `@deepseek-ai/dsh` is published, the runtime is rebuilt against it, the app version is
+bumped, the build is exercised on a real phone, and a new release replaces the old asset. The
+same pass answers issues and keeps this README true. Nothing updates itself on the phone: a new
+build is a new APK, because a dsh that swapped its own dependencies under a tested tree is a
+support problem, not a feature.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `未查询到此应用的 ICP 备案信息` while installing | HyperOS/MIUI notice for unfiled apps: choose `继续安装` |
+| The hands show `手离线` | The accessibility service is off; Android resets it on reinstall |
+| Screen says `安装失败` with `Permission denied` | The unpack tried to execute a sandbox binary; this build uses `/system/bin/tar` — update to 1.0.11 or newer |
+| Page loads but plugins report missing services | The runtime shipped without ICU data; update to 1.0.11 or newer |
+| Chat asks for a key and nothing else works | Add a model key first: the welcome dialog, or Settings → Models |
+
+## What is borrowed, and from where
+
+This part is deliberately first, and explicit:
+
+| Borrowed | Where it comes from | Licence |
+|---|---|---|
+| The whole Android app (OpenMinis 1.13 subtree) | [nanoMuse](https://github.com/nano-muse/nanoMuse) | GPL-3.0 |
+| `MinisAccessibilityService`: reading the screen tree, dispatching gestures | same repository (`com.openminis.app.accessibility`) | GPL-3.0 |
+| The Alpine + PRoot sandbox (`PRootKernel`, `ShellExecutor`, the rootfs assets) | same repository (`com.openminis.app.sandbox`) | GPL-3.0 |
+| The shape of the device protocol (`device` / `device_request` / `device_result`, the `screen` result fields) | same repository's hands | GPL-3.0 |
+| The Alpine runtime idea (node inside a phone sandbox) | same repository's hands runtime | GPL-3.0 |
+
+Because the app is GPL-3.0, **this fork is GPL-3.0 as well**, and the source lives in the fork:
+[`feature/dsh-inside`](https://github.com/lpc0387/nanoMuse/tree/feature/dsh-inside). Nothing here
+is redistributed as a binary without that source. The Kotlin files carry a line saying what each
+one stands on.
 
 ## Licence
 
-GPL-3.0, inherited from nanoMuse. The borrowings above stay attributed in the source as well:
-each Kotlin file says what it stands on.
+GPL-3.0, inherited from nanoMuse. See [LICENSE](LICENSE).
