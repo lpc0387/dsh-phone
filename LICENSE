@@ -1,0 +1,8 @@
+This project is a fork of nanoMuse (https://github.com/nano-muse/nanoMuse) and is
+distributed under the GNU General Public License, version 3 or later, like the project it is
+built on. The full text is the one shipped by nanoMuse:
+
+    https://github.com/nano-muse/nanoMuse/blob/main/LICENSE
+
+The parts this repository adds are in the fork branch
+https://github.com/lpc0387/nanoMuse/tree/feature/dsh-inside and are GPL-3.0 as well.
