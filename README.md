@@ -154,6 +154,7 @@ support problem, not a feature.
 | The hands show `手离线` | The accessibility service is off; Android resets it on reinstall |
 | Screen says `安装失败` with `Permission denied` | The unpack tried to execute a sandbox binary; this build uses `/system/bin/tar` — update to 1.0.11 or newer |
 | Page loads but plugins report missing services | The runtime shipped without ICU data; update to 1.0.11 or newer |
+| Settings → Agent presets shows 加载失败 on 标准模式 / 创造模式 | Fixed in 1.0.12: the phone profile now leaves `plugin-manager` on and the cordis preset has its required config. Update to 1.0.12 or newer |
 | Chat asks for a key and nothing else works | Add a model key first: the welcome dialog, or Settings → Models |
 
 ## What is borrowed, and from where
