@@ -157,7 +157,10 @@ support problem, not a feature.
 | Settings → Agent presets shows 加载失败 on 标准模式 / 创造模式 | Fixed in 1.0.12: the phone profile now leaves `plugin-manager` on and the cordis preset has its required config. Update to 1.0.12 or newer |
 | 网页无法打开 `net::ERR_CONNECTION_REFUSED` while the top bar still says 在线 | Fixed in 1.0.13: a second screen could start a second dsh web while the old one was still running, and the second one crashed. One server at a time now, and the screen restarts it when it stops. Update to 1.0.13 or newer |
 | A task stops the moment it runs a command (`Segmentation fault` in the app log) | Fixed in 1.0.15: koffi's loader tried its glibc addon first and crashed Node on Alpine; the musl addon is used first now |
-| `cannot start "bash"` or a ripgrep provider failure when a task runs | Fixed in 1.0.15: the bundle carries Alpine's bash and the unpack makes bash and the bundled `rg` executable |
+| `cannot start "bash"` or a ripgrep provider failure when a task runs | Fixed in 1.0.15: the bundle carries Alpine's bash and the unpack makes bash and the bundled `rg` executable. The rg path was fixed in 1.0.16 (the nested `dsh/node_modules` copy) |
+| The phone's own agent says it has no way to see or tap the phone screen | Fixed in 1.0.16: the `dsh-phone-hands` bundle patch inserts its row, the plugin injects `tools`, and the app's hand connects to the plugin's endpoint (port 8788) instead of a standalone server. `phone_status` / `phone_screen` / `phone_act` / `phone_task` appear in the agent's tool list |
+| After an APK update the phone's installed plugins (e.g. dsh-mnemon) disappear | Fixed in 1.0.16: a runtime re-unpack keeps the existing `profiles/web` metadata (`package.json`, `cordis.patch.yml`, lock files) |
+| After updating, `phone_screen` returns未知界面 or `phone_act` says `no accessibility service` | Android/MIUI resets the accessibility service on app update: open Settings → Accessibility → nanoMuse, or run `adb shell settings put secure enabled_accessibility_services io.github.nanomuse.app/com.openminis.app.accessibility.MinisAccessibilityService` **after** the app has started |
 | Chat asks for a key and nothing else works | Add a model key first: the welcome dialog, or Settings → Models |
 
 ## What is borrowed, and from where
