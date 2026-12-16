@@ -156,6 +156,8 @@ support problem, not a feature.
 | Page loads but plugins report missing services | The runtime shipped without ICU data; update to 1.0.11 or newer |
 | Settings → Agent presets shows 加载失败 on 标准模式 / 创造模式 | Fixed in 1.0.12: the phone profile now leaves `plugin-manager` on and the cordis preset has its required config. Update to 1.0.12 or newer |
 | 网页无法打开 `net::ERR_CONNECTION_REFUSED` while the top bar still says 在线 | Fixed in 1.0.13: a second screen could start a second dsh web while the old one was still running, and the second one crashed. One server at a time now, and the screen restarts it when it stops. Update to 1.0.13 or newer |
+| A task stops the moment it runs a command (`Segmentation fault` in the app log) | Fixed in 1.0.15: koffi's loader tried its glibc addon first and crashed Node on Alpine; the musl addon is used first now |
+| `cannot start "bash"` or a ripgrep provider failure when a task runs | Fixed in 1.0.15: the bundle carries Alpine's bash and the unpack makes bash and the bundled `rg` executable |
 | Chat asks for a key and nothing else works | Add a model key first: the welcome dialog, or Settings → Models |
 
 ## What is borrowed, and from where
