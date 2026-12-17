@@ -161,6 +161,7 @@ support problem, not a feature.
 | The phone's own agent says it has no way to see or tap the phone screen | Fixed in 1.0.16: the `dsh-phone-hands` bundle patch inserts its row, the plugin injects `tools`, and the app's hand connects to the plugin's endpoint (port 8788) instead of a standalone server. `phone_status` / `phone_screen` / `phone_act` / `phone_task` appear in the agent's tool list |
 | After an APK update the phone's installed plugins (e.g. dsh-mnemon) disappear | Fixed in 1.0.16: a runtime re-unpack keeps the existing `profiles/web` metadata (`package.json`, `cordis.patch.yml`, lock files) |
 | After updating, `phone_screen` returns未知界面 or `phone_act` says `no accessibility service` | Android/MIUI resets the accessibility service on app update: open Settings → Accessibility → nanoMuse, or run `adb shell settings put secure enabled_accessibility_services io.github.nanomuse.app/com.openminis.app.accessibility.MinisAccessibilityService` **after** the app has started |
+| Phone peer panel opens clipped: no title, no close `×`, only the middle of the message list | Fixed in 1.0.17: on a narrow (< 640px) viewport the dsh-peer panel is a fixed bottom sheet with a backdrop instead of a 380px popover pinned above the (possibly mid-screen) dragged orb |
 | Chat asks for a key and nothing else works | Add a model key first: the welcome dialog, or Settings → Models |
 
 ## What is borrowed, and from where
