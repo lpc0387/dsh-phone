@@ -1,0 +1,12 @@
+#!/bin/sh
+# Run Node.js inside the glibc userland so native addons built for glibc
+# (sherpa-onnx-node / onnxruntime) load on Alpine's musl Node.
+# Installed under /opt: /opt/ubuntu-base (glibc 2.39 libs), /opt/node-glibc.
+set -eu
+GLIBC_ROOT=/opt/ubuntu-base
+NODE_GLIBC=/opt/node-glibc/bin/node
+SHERPA_DIR=/opt/dsh/lib/node_modules/@deepseek-ai/dsh/node_modules/sherpa-onnx-linux-arm64
+LOADER="$GLIBC_ROOT/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1"
+LIB_PATH="$GLIBC_ROOT/usr/lib/aarch64-linux-gnu:$GLIBC_ROOT/lib/aarch64-linux-gnu:$SHERPA_DIR"
+export LD_LIBRARY_PATH="$SHERPA_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$LOADER" --library-path "$LIB_PATH" "$NODE_GLIBC" "$@"

@@ -135,6 +135,19 @@ cd nanoMuse/android/src/android
 `bootstrap.bin` is a build artifact and is not committed. The signing key is not in this
 repository either; `keystore.properties` is git-ignored.
 
+## Phone-side runtime helpers
+
+The phone workspace also held two runtime helpers that are not part of the stock
+APK bundle: [`phone/glibc-node`](phone/glibc-node) runs the glibc Node/Ubuntu
+userland for the SenseVoice worker, and [`phone/node-wrapper.sh`](phone/node-wrapper.sh)
+routes that worker to it and pins the DSH Web port to `46699`. See
+[`phone/README.md`](phone/README.md) for what the phone had installed and the
+upgrade caveat.
+
+The same phone workspace contained a separate plugin project, `dsh-cos-drive`
+(Tencent Cloud COS drive UI and assistant tools). It is preserved at
+<https://github.com/lpc0387/dsh-cos-drive>.
+
 ## Releases and upkeep
 
 A release is one APK plus notes: the version baked into the runtime (`BUNDLE_VERSION`), the app's
